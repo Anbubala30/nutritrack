@@ -109,6 +109,32 @@
             <p><strong>Set your daily targets.</strong> Add a few details to make today's progress personal.</p>
             <button class="text-button" type="button" data-view="profile">Set up plan <i data-lucide="arrow-right" aria-hidden="true"></i></button>
           </div>
+          <section id="onboarding-checklist" class="onboarding-checklist" aria-labelledby="onboarding-title" hidden>
+            <div class="onboarding-heading">
+              <div>
+                <p class="section-kicker">First steps</p>
+                <h2 id="onboarding-title">Make today count</h2>
+              </div>
+              <p id="onboarding-summary" class="onboarding-summary"></p>
+            </div>
+            <ol class="onboarding-steps">
+              <li class="onboarding-step" data-onboarding-step="plan">
+                <span class="onboarding-status" aria-hidden="true"><i data-lucide="circle"></i></span>
+                <div><strong>Set your daily plan</strong><p>Personalize your calorie, protein, and water targets.</p></div>
+                <button class="text-button" type="button" data-onboarding-action="profile">My plan <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+              </li>
+              <li class="onboarding-step" data-onboarding-step="meal">
+                <span class="onboarding-status" aria-hidden="true"><i data-lucide="circle"></i></span>
+                <div><strong>Log your first meal</strong><p>Start your daily food progress with one meal.</p></div>
+                <button class="text-button" type="button" data-onboarding-action="meal">Add meal <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+              </li>
+              <li class="onboarding-step" data-onboarding-step="water">
+                <span class="onboarding-status" aria-hidden="true"><i data-lucide="circle"></i></span>
+                <div><strong>Record water</strong><p>Add a glass to begin tracking today's hydration.</p></div>
+                <button class="text-button" type="button" data-onboarding-action="water">Add 250 ml <i data-lucide="plus" aria-hidden="true"></i></button>
+              </li>
+            </ol>
+          </section>
 
           <section class="summary-grid" aria-label="Daily progress">
             <article class="metric-card calorie-card">
