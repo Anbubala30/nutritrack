@@ -906,3 +906,28 @@ html[data-theme="dark"] .meal-dialog::backdrop { background: rgba(0, 0, 0, .68);
     animation-duration: 180ms;
   }
 }
+
+
+/* Keep the activity form inside its frame at every viewport width. */
+.activity-view,
+.activity-form,
+.activity-form .field {
+  min-width: 0;
+}
+@media (max-width: 1150px) {
+  .activity-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .activity-form .primary-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+@media (max-width: 680px) {
+  .activity-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .activity-form .primary-button {
+    width: 100%;
+  }
+}
