@@ -60,6 +60,11 @@
   async function loadMonthly(date) {
     const token = localStorage.getItem('nutritrack_token');
     if (!token) return;
+    section.setAttribute('aria-busy', 'true');
+    empty.hidden = false;
+    empty.className = 'empty-state loading-state';
+    empty.innerHTML = '<span>Loading your monthly progress...</span>';
+    chart.hidden = true;
     try {
       const response = await fetch('/api/analytics/month?end_date=' + encodeURIComponent(date), {
         headers: { Authorization: 'Bearer ' + token },
@@ -68,8 +73,11 @@
       render(await response.json());
     } catch {
       empty.hidden = false;
+      empty.className = 'empty-state';
       empty.textContent = 'Monthly progress will appear as you log meals, water, activity, and weight.';
       chart.hidden = true;
+    } finally {
+      section.setAttribute('aria-busy', 'false');
     }
   }
 

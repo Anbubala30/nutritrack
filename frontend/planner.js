@@ -32,10 +32,16 @@
 
   async function loadPlans() {
     setError();
+    section.setAttribute('aria-busy', 'true');
+    list.innerHTML = '<div class="empty-state loading-state"><span>Loading your meal plan...</span></div>';
     try {
       render(await api('/api/plans?planned_for=' + encodeURIComponent(dateInput.value)));
     } catch (loadError) {
       setError(loadError.message);
+      list.innerHTML = '<div class="empty-state"><span><i data-lucide="triangle-alert" aria-hidden="true"></i>Unable to load planned meals.</span></div>';
+      window.lucide?.createIcons({ attrs: { width: 18, height: 18 } });
+    } finally {
+      section.setAttribute('aria-busy', 'false');
     }
   }
 
