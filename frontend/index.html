@@ -299,12 +299,15 @@
         </section>
 
         <section id="progress-view" class="view-section monthly-section" hidden aria-labelledby="monthly-title">
-          <div class="panel-heading">
+          <div class="panel-heading monthly-heading">
             <div>
               <p class="section-kicker">Monthly progress</p>
               <h2 id="monthly-title">Your last 30 days</h2>
             </div>
-            <p id="monthly-range" class="monthly-range"></p>
+            <div class="monthly-actions">
+              <p id="monthly-range" class="monthly-range"></p>
+              <button id="export-monthly-report" class="secondary-button compact-button" type="button"><i data-lucide="download" aria-hidden="true"></i> Download report</button>
+            </div>
           </div>
           <div class="monthly-summary-grid" aria-label="Monthly progress summary">
             <article class="monthly-stat"><p class="section-kicker">Average food</p><strong id="monthly-calorie-average">0 kcal</strong><p class="metric-detail">calories per day</p></article>
