@@ -8,6 +8,7 @@ from app.api.deps import get_current_user
 from app.db.database import get_db
 from app.models.activity import ActivityLog
 from app.models.meal import Meal
+from app.models.profile import UserProfile
 from app.models.user import User
 from app.models.water import WaterLog
 from app.models.weight import WeightLog
@@ -130,11 +131,23 @@ def monthly_summary(
         .order_by(WeightLog.logged_on)
         .all()
     )
-    active_days = sum(
-        1
+    profile = db.query(UserProfile).filter(UserProfile.user_id == current_user.id).first()
+    protein_goal = float(profile.protein_goal_g) if profile else 120
+    water_goal = int(profile.water_goal_ml) if profile else 2500
+    active_flags = [
+        bool(day.calories or day.water_ml or day.activity_minutes)
         for day in days
-        if day.calories or day.water_ml or day.activity_minutes
-    )
+    ]
+    active_days = sum(active_flags)
+    streak = best_streak = 0
+    for is_active in active_flags:
+        streak = streak + 1 if is_active else 0
+        best_streak = max(best_streak, streak)
+    current_streak = 0
+    for is_active in reversed(active_flags):
+        if not is_active:
+            break
+        current_streak += 1
     return MonthlySummaryResponse(
         start_date=start_date,
         end_date=end_date,
@@ -144,6 +157,10 @@ def monthly_summary(
         total_activity_minutes=sum(day.activity_minutes for day in days),
         total_calories_burned=sum(day.calories_burned for day in days),
         active_days=active_days,
+        current_streak=current_streak,
+        best_streak=best_streak,
+        protein_goal_days=sum(day.protein_g >= protein_goal for day in days),
+        water_goal_days=sum(day.water_ml >= water_goal for day in days),
         weight_entries=[
             {"logged_on": row.logged_on, "weight_kg": round(float(row.weight_kg), 1)}
             for row in weight_rows
