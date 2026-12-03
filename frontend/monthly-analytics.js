@@ -16,6 +16,7 @@
   const proteinWins = document.getElementById('protein-wins');
   const waterWins = document.getElementById('water-wins');
   const dateInput = document.getElementById('selected-date');
+  const exportButton = document.getElementById('export-monthly-report');
 
   const formatNumber = (value) => Number(value || 0).toLocaleString();
   const dayLabel = (value) => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(value + 'T12:00:00'));
@@ -81,6 +82,37 @@
     }
   }
 
+  async function exportMonthlyReport() {
+    const token = localStorage.getItem('nutritrack_token');
+    if (!token) return;
+    const originalLabel = exportButton.innerHTML;
+    exportButton.disabled = true;
+    exportButton.textContent = 'Preparing report...';
+    try {
+      const response = await fetch('/api/analytics/month/export?end_date=' + encodeURIComponent(dateInput.value), {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!response.ok) throw new Error('Unable to prepare report');
+      const file = await response.blob();
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'nutritrack-monthly-report.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      exportButton.textContent = 'Try download again';
+      return;
+    } finally {
+      if (exportButton.textContent !== 'Try download again') exportButton.innerHTML = originalLabel;
+      exportButton.disabled = false;
+      window.lucide?.createIcons({ attrs: { width: 18, height: 18 } });
+    }
+  }
+
   document.addEventListener('nutritrack:progress-open', (event) => loadMonthly(event.detail.date));
   dateInput.addEventListener('change', () => { if (!section.hidden) loadMonthly(dateInput.value); });
+  exportButton.addEventListener('click', exportMonthlyReport);
 })();
