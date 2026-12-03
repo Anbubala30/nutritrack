@@ -1,6 +1,10 @@
+import csv
 from datetime import date, timedelta
+from io import StringIO
+
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -109,6 +113,59 @@ def weekly_summary(
         average_water_ml=round(sum(day.water_ml for day in days) / len(days)),
         total_activity_minutes=sum(day.activity_minutes for day in days),
         total_calories_burned=sum(day.calories_burned for day in days),
+    )
+
+
+@router.get("/month/export")
+def export_monthly_report(
+    end_date: date | None = None,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    end_date = end_date or date.today()
+    start_date = end_date - timedelta(days=29)
+    days = _daily_data(start_date, end_date, current_user, db)
+    weight_rows = (
+        db.query(WeightLog.logged_on, WeightLog.weight_kg)
+        .filter(
+            WeightLog.user_id == current_user.id,
+            WeightLog.logged_on >= start_date,
+            WeightLog.logged_on <= end_date,
+        )
+        .all()
+    )
+    weight_by_day = {
+        _day_key(row.logged_on): round(float(row.weight_kg), 1)
+        for row in weight_rows
+    }
+
+    output = StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        "Date",
+        "Calories",
+        "Protein (g)",
+        "Water (ml)",
+        "Activity (min)",
+        "Activity calories burned",
+        "Weight (kg)",
+    ])
+    for day in days:
+        writer.writerow([
+            day.logged_on.isoformat(),
+            day.calories,
+            day.protein_g,
+            day.water_ml,
+            day.activity_minutes,
+            day.calories_burned,
+            weight_by_day.get(day.logged_on.isoformat(), ""),
+        ])
+
+    filename = f"nutritrack-monthly-report-{start_date.isoformat()}-to-{end_date.isoformat()}.csv"
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
