@@ -33,3 +33,12 @@ html[data-theme="dark"] .monthly-stat { background: #1c2d25; }
 html[data-theme="dark"] .momentum-stat { border-color: #385044; background: #1c2d25; }
 @media (max-width: 880px) { .momentum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .momentum-grid { grid-template-columns: 1fr; } }
+
+
+.monthly-actions { display: inline-flex; align-items: center; gap: 12px; }
+.monthly-actions .secondary-button { white-space: nowrap; }
+@media (max-width: 680px) {
+  .monthly-heading { align-items: flex-start; }
+  .monthly-actions { width: 100%; flex-wrap: wrap; }
+  .monthly-actions .secondary-button { flex: 1 1 auto; }
+}
