@@ -35,3 +35,7 @@ class MonthlySummaryResponse(BaseModel):
     total_calories_burned: int
     active_days: int
     weight_entries: list[MonthlyWeightPoint]
+    current_streak: int
+    best_streak: int
+    protein_goal_days: int
+    water_goal_days: int
