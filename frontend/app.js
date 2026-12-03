@@ -214,6 +214,11 @@ function setView(viewName) {
     button.classList.toggle('is-active', active);
     button.toggleAttribute('aria-current', active);
   });
+  const activeNavigation = document.querySelector(`.main-nav [data-view="${viewName}"]`);
+  if (activeNavigation && window.matchMedia('(max-width: 680px)').matches) {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    activeNavigation.scrollIntoView({ behavior: motion, block: 'nearest', inline: 'center' });
+  }
   elements.pageTitle.textContent = titles[viewName];
   if (viewName === 'coach') void loadCoach();
   if (viewName === 'activity') void loadActivityHistory();
