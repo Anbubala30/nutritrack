@@ -22,3 +22,14 @@ html[data-theme="dark"] .monthly-section, html[data-theme="dark"] .monthly-stat 
 html[data-theme="dark"] .monthly-stat { background: #1c2d25; }
 @media (max-width: 880px) { .monthly-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .monthly-section { padding: 18px; } .monthly-summary-grid { gap: 9px; } .monthly-stat { min-height: 105px; padding: 13px; } .monthly-stat strong { font-size: 19px; } .monthly-chart { height: 140px; gap: 3px; } .monthly-bar-wrap small { font-size: 8px; } }
+
+.momentum-panel { margin-top: 22px; padding-top: 21px; border-top: 1px solid var(--line); }
+.momentum-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.momentum-stat { display: flex; align-items: center; gap: 10px; min-height: 82px; padding: 12px; border: 1px solid #d8e2dc; border-radius: 6px; background: #fbfcfb; }
+.momentum-icon { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: var(--green); background: var(--soft-green); }
+.momentum-icon svg { width: 16px; height: 16px; }
+.momentum-stat strong { display: block; font-size: 16px; }
+.momentum-stat p { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.3; }
+html[data-theme="dark"] .momentum-stat { border-color: #385044; background: #1c2d25; }
+@media (max-width: 880px) { .momentum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .momentum-grid { grid-template-columns: 1fr; } }

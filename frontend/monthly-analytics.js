@@ -11,6 +11,10 @@
   const weightNote = document.getElementById('monthly-weight-note');
   const chart = document.getElementById('monthly-chart');
   const empty = document.getElementById('monthly-empty');
+  const currentStreak = document.getElementById('current-streak');
+  const bestStreak = document.getElementById('best-streak');
+  const proteinWins = document.getElementById('protein-wins');
+  const waterWins = document.getElementById('water-wins');
   const dateInput = document.getElementById('selected-date');
 
   const formatNumber = (value) => Number(value || 0).toLocaleString();
@@ -23,6 +27,10 @@
     activeDays.textContent = data.active_days + ' of 30';
     activityMinutes.textContent = formatNumber(data.total_activity_minutes) + ' min';
     activityBurn.textContent = formatNumber(data.total_calories_burned) + ' kcal estimated burn';
+    currentStreak.textContent = data.current_streak + (data.current_streak === 1 ? ' day' : ' days');
+    bestStreak.textContent = data.best_streak + (data.best_streak === 1 ? ' day' : ' days');
+    proteinWins.textContent = data.protein_goal_days + (data.protein_goal_days === 1 ? ' day' : ' days');
+    waterWins.textContent = data.water_goal_days + (data.water_goal_days === 1 ? ' day' : ' days');
 
     const weights = data.weight_entries || [];
     if (weights.length < 2) {
