@@ -50,6 +50,7 @@ const elements = {
   pageTitle: document.getElementById('page-title'),
   sidebarUser: document.getElementById('sidebar-user'),
   profilePrompt: document.getElementById('profile-prompt'),
+  onboardingChecklist: document.getElementById('onboarding-checklist'),
   mealDialog: document.getElementById('meal-dialog'),
   mealForm: document.getElementById('meal-form'),
   mealError: document.getElementById('meal-error'),
@@ -268,12 +269,34 @@ function mealListMarkup(meals) {
   `).join('');
 }
 
+function renderOnboarding() {
+  const { dashboard } = state;
+  if (!dashboard || !elements.onboardingChecklist) return;
+  const completed = {
+    plan: dashboard.profile_complete,
+    meal: dashboard.meals.length > 0,
+    water: dashboard.water.amount_ml > 0,
+  };
+  const completedCount = Object.values(completed).filter(Boolean).length;
+  elements.onboardingChecklist.hidden = completedCount === 3;
+  document.getElementById('onboarding-summary').textContent = `${completedCount} of 3 complete`;
+  Object.entries(completed).forEach(([step, isComplete]) => {
+    const item = document.querySelector(`[data-onboarding-step="${step}"]`);
+    if (!item) return;
+    item.classList.toggle('is-complete', isComplete);
+    item.querySelector('.onboarding-status').innerHTML = isComplete
+      ? '<i data-lucide="check"></i>'
+      : '<i data-lucide="circle"></i>';
+  });
+}
+
 function renderDashboard() {
   const { dashboard } = state;
   if (!dashboard) return;
   const { goals, totals, water, meals } = dashboard;
   const remaining = goals.calorie_goal - totals.calories;
   elements.profilePrompt.hidden = dashboard.profile_complete;
+  renderOnboarding();
   document.getElementById('calories-total').textContent = totals.calories.toLocaleString();
   document.getElementById('calories-remaining').textContent = remaining >= 0 ? `${remaining.toLocaleString()} kcal remaining` : `${Math.abs(remaining).toLocaleString()} kcal over goal`;
   document.getElementById('protein-total').textContent = round(totals.protein_g);
@@ -964,6 +987,14 @@ elements.activityForm.addEventListener('submit', saveActivity);
 document.querySelectorAll('[data-water]').forEach((button) => button.addEventListener('click', () => changeWater(Number(button.dataset.water))));
 document.getElementById('water-reset').addEventListener('click', () => changeWater(-state.dashboard?.water.amount_ml || 0));
 document.addEventListener('click', (event) => {
+  const onboardingAction = event.target.closest('[data-onboarding-action]');
+  if (onboardingAction) {
+    const action = onboardingAction.dataset.onboardingAction;
+    if (action === 'profile') setView('profile');
+    if (action === 'meal') openMealDialog();
+    if (action === 'water') void changeWater(250);
+    return;
+  }
   const button = event.target.closest('.delete-meal');
   if (button) deleteMeal(button.dataset.mealId);
   const weightButton = event.target.closest('.delete-weight');
