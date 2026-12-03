@@ -295,7 +295,7 @@ function renderDashboard() {
   if (!dashboard) return;
   const { goals, totals, water, meals } = dashboard;
   const remaining = goals.calorie_goal - totals.calories;
-  elements.profilePrompt.hidden = dashboard.profile_complete;
+  elements.profilePrompt.hidden = true;
   renderOnboarding();
   document.getElementById('calories-total').textContent = totals.calories.toLocaleString();
   document.getElementById('calories-remaining').textContent = remaining >= 0 ? `${remaining.toLocaleString()} kcal remaining` : `${Math.abs(remaining).toLocaleString()} kcal over goal`;
