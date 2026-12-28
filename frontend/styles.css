@@ -1140,3 +1140,13 @@ html[data-theme="dark"] .meal-dialog::backdrop { background: rgba(0, 0, 0, .68);
   color: var(--ink);
   background: transparent;
 }
+
+
+/* Saved food selection and removal control. */
+.saved-food-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  gap: 10px;
+  align-items: end;
+}
+.saved-food-picker .icon-button { min-height: 42px; }
