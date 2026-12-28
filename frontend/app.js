@@ -57,6 +57,7 @@ const elements = {
   mealSuggestions: document.getElementById('meal-suggestions'),
   mealSuggestionList: document.getElementById('meal-suggestion-list'),
   quickFood: document.getElementById('quick-food'),
+  foodSearch: document.getElementById('food-search'),
   quickFoodQuantity: document.getElementById('quick-food-quantity'),
   quickFoodQuantityLabel: document.getElementById('quick-food-quantity-label'),
   quickFoodStatus: document.getElementById('quick-food-status'),
@@ -735,9 +736,7 @@ async function loadCustomFoods() {
   } catch {
     state.customFoods = [];
   }
-  elements.customFood.innerHTML = '<option value="">Choose a saved food</option>' + state.customFoods
-    .map((food) => `<option value="${food.id}">${escapeHtml(food.name)} · ${food.calories} kcal per ${escapeHtml(food.serving_label)}</option>`)
-    .join('');
+  renderCustomFoods(elements.foodSearch.value.trim().toLowerCase());
 }
 
 async function saveCurrentFood() {
@@ -826,14 +825,38 @@ function updateQuickFoodCalculator() {
   );
 }
 
-function populateQuickFoods() {
-  elements.quickFood.insertAdjacentHTML(
-    'beforeend',
-    QUICK_FOODS.map((food) => `<option value="${food.id}">${escapeHtml(food.name)} · ${food.calories} kcal per ${food.unit}</option>`).join(''),
-  );
+function foodMatches(food, query) {
+  return !query || food.name.toLowerCase().includes(query);
+}
+
+function populateQuickFoods(query = '') {
+  const selected = elements.quickFood.value;
+  const matches = QUICK_FOODS.filter((food) => foodMatches(food, query));
+  elements.quickFood.innerHTML = '<option value="">Choose a common food</option>' + matches
+    .map((food) => `<option value="${food.id}">${escapeHtml(food.name)} · ${food.calories} kcal per ${food.unit}</option>`)
+    .join('');
+  if (matches.some((food) => food.id === selected)) elements.quickFood.value = selected;
+}
+
+function renderCustomFoods(query = '') {
+  const selected = elements.customFood.value;
+  const matches = state.customFoods.filter((food) => foodMatches(food, query));
+  elements.customFood.innerHTML = '<option value="">Choose a saved food</option>' + matches
+    .map((food) => `<option value="${food.id}">${escapeHtml(food.name)} · ${food.calories} kcal per ${escapeHtml(food.serving_label)}</option>`)
+    .join('');
+  if (matches.some((food) => String(food.id) === selected)) elements.customFood.value = selected;
+}
+
+function filterFoodChoices() {
+  const query = elements.foodSearch.value.trim().toLowerCase();
+  populateQuickFoods(query);
+  renderCustomFoods(query);
 }
 
 function resetQuickFoodCalculator() {
+  elements.foodSearch.value = '';
+  populateQuickFoods();
+  renderCustomFoods();
   elements.quickFood.value = '';
   elements.customFood.value = '';
   elements.quickFoodQuantity.value = '1';
@@ -973,6 +996,7 @@ elements.quickFood.addEventListener('change', () => {
   elements.customFood.value = '';
   updateQuickFoodCalculator();
 });
+elements.foodSearch.addEventListener('input', filterFoodChoices);
 elements.quickFoodQuantity.addEventListener('input', () => {
   if (elements.customFood.value) applyCustomFood();
   else updateQuickFoodCalculator();
