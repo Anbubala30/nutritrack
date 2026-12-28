@@ -265,6 +265,7 @@ function mealListMarkup(meals) {
       <div><p class="meal-name">${escapeHtml(meal.name)}</p><p class="meal-meta">${escapeHtml(meal.meal_type)} · ${formatTime(meal.logged_at)}</p></div>
       <p class="meal-calories">${meal.calories} kcal</p>
       <p class="meal-protein">${round(meal.protein_g)} g protein</p>
+      <button class="icon-button repeat-meal" type="button" data-meal-id="${meal.id}" aria-label="Repeat ${escapeHtml(meal.name)}" title="Repeat meal"><i data-lucide="copy" aria-hidden="true"></i></button>
       <button class="icon-button delete-meal" type="button" data-meal-id="${meal.id}" aria-label="Delete ${escapeHtml(meal.name)}"><i data-lucide="trash-2" aria-hidden="true"></i></button>
     </article>
   `).join('');
@@ -921,6 +922,21 @@ async function submitMeal(event) {
   }
 }
 
+function repeatMeal(mealId) {
+  const meal = state.dashboard?.meals.find((item) => String(item.id) === String(mealId));
+  if (!meal) return;
+
+  openMealDialog();
+  document.getElementById('meal-name').value = meal.name;
+  document.getElementById('meal-type').value = meal.meal_type;
+  document.getElementById('meal-calories').value = meal.calories;
+  document.getElementById('meal-protein').value = meal.protein_g;
+  document.getElementById('meal-carbs').value = meal.carbs_g;
+  document.getElementById('meal-fat').value = meal.fat_g;
+  setMessage(elements.quickFoodStatus, 'Review the meal and time, then add it to your log.');
+  document.getElementById('meal-name').focus();
+}
+
 async function deleteMeal(mealId) {
   try {
     await api(`/api/meals/${mealId}`, { method: 'DELETE' });
@@ -1017,6 +1033,11 @@ document.addEventListener('click', (event) => {
     if (action === 'profile') setView('profile');
     if (action === 'meal') openMealDialog();
     if (action === 'water') void changeWater(250);
+    return;
+  }
+  const repeatButton = event.target.closest('.repeat-meal');
+  if (repeatButton) {
+    repeatMeal(repeatButton.dataset.mealId);
     return;
   }
   const button = event.target.closest('.delete-meal');
