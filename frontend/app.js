@@ -64,6 +64,7 @@ const elements = {
   customFood: document.getElementById('custom-food'),
   customFoodStatus: document.getElementById('custom-food-status'),
   saveCustomFood: document.getElementById('save-custom-food'),
+  deleteCustomFood: document.getElementById('delete-custom-food'),
   mealPhoto: document.getElementById('meal-photo'),
   analyzeMealPhoto: document.getElementById('analyze-meal-photo'),
   mealPhotoPreviewWrap: document.getElementById('meal-photo-preview-wrap'),
@@ -738,6 +739,28 @@ async function loadCustomFoods() {
     state.customFoods = [];
   }
   renderCustomFoods(elements.foodSearch.value.trim().toLowerCase());
+  updateDeleteSavedFoodButton();
+}
+
+function updateDeleteSavedFoodButton() {
+  elements.deleteCustomFood.disabled = !elements.customFood.value;
+}
+
+async function deleteCurrentCustomFood() {
+  const food = state.customFoods.find((item) => String(item.id) === elements.customFood.value);
+  if (!food || !window.confirm(`Remove "${food.name}" from your saved foods?`)) return;
+
+  elements.deleteCustomFood.disabled = true;
+  try {
+    await api(`/api/foods/${food.id}`, { method: 'DELETE' });
+    await loadCustomFoods();
+    elements.customFood.value = '';
+    setMessage(elements.customFoodStatus, `${food.name} was removed from your saved foods.`);
+  } catch (error) {
+    setMessage(elements.customFoodStatus, error.message);
+  } finally {
+    updateDeleteSavedFoodButton();
+  }
 }
 
 async function saveCurrentFood() {
@@ -1017,8 +1040,12 @@ elements.quickFoodQuantity.addEventListener('input', () => {
   if (elements.customFood.value) applyCustomFood();
   else updateQuickFoodCalculator();
 });
-elements.customFood.addEventListener('change', applyCustomFood);
+elements.customFood.addEventListener('change', () => {
+  applyCustomFood();
+  updateDeleteSavedFoodButton();
+});
 elements.saveCustomFood.addEventListener('click', saveCurrentFood);
+elements.deleteCustomFood.addEventListener('click', deleteCurrentCustomFood);
 elements.mealPhoto.addEventListener('change', handleMealPhotoChange);
 elements.analyzeMealPhoto.addEventListener('click', analyzeMealPhoto);
 elements.profileForm.addEventListener('submit', saveProfile);
