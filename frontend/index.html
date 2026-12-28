@@ -436,7 +436,10 @@
             <p id="saved-food-title" class="section-kicker">My saved foods</p>
             <button id="save-custom-food" class="text-button" type="button">Save current food <i data-lucide="bookmark-plus" aria-hidden="true"></i></button>
           </div>
-          <label class="field"><span>Saved food</span><select id="custom-food"><option value="">Choose a saved food</option></select></label>
+          <div class="saved-food-picker">
+            <label class="field"><span>Saved food</span><select id="custom-food"><option value="">Choose a saved food</option></select></label>
+            <button id="delete-custom-food" class="icon-button" type="button" disabled aria-label="Remove selected saved food" title="Remove saved food"><i data-lucide="trash-2" aria-hidden="true"></i></button>
+          </div>
           <p id="custom-food-status" class="quick-food-status" role="status" hidden></p>
         </section>
 
