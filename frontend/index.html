@@ -419,6 +419,11 @@
             <p id="quick-food-title" class="section-kicker">Quick food calculator</p>
             <p class="quick-food-note">Choose a food and quantity to fill the meal automatically.</p>
           </div>
+          <div class="food-search-field">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <label class="sr-only" for="food-search">Find food</label>
+            <input id="food-search" type="search" placeholder="Find a common or saved food" autocomplete="off">
+          </div>
           <div class="quick-food-controls">
             <label class="field"><span>Food</span><select id="quick-food"><option value="">Choose a common food</option></select></label>
             <label class="field"><span id="quick-food-quantity-label">Quantity</span><input id="quick-food-quantity" type="number" min="0.25" step="0.25" value="1" inputmode="decimal"></label>
